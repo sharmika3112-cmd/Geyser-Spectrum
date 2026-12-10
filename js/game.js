@@ -227,7 +227,8 @@ class GeyserGame {
     if (this.state === "play" && this.timeRemaining > 0) {
       this.timeRemaining = Math.max(0, this.timeRemaining - delta);
       this.pressure = (this.elapsed % this.pressureCycle) / this.pressureCycle;
-      this.routeBlocked = this.pressure > 0.82;
+      const pressureThreshold = this.activeLevelIndex >= 3 ? 0.72 : 0.82;
+      this.routeBlocked = this.pressure > pressureThreshold;
       if (this.timeRemaining <= 0) {
         this.state = "gameover";
       }
