@@ -41,6 +41,18 @@ class GeyserGame {
       }
 
       if (this.state !== "menu") {
+        if (this.state === "play") {
+          const bandIndex = this.getClickedBand(point);
+          if (bandIndex !== null) {
+            this.spectroscope.setBand(bandIndex);
+          }
+          if (this.pointInRect(point, { x: 1040, y: 490, width: 88, height: 52 })) {
+            this.spectroscope.shift(-1);
+          }
+          if (this.pointInRect(point, { x: 1136, y: 490, width: 88, height: 52 })) {
+            this.spectroscope.shift(1);
+          }
+        }
         const back = { x: 50, y: 62, width: 150, height: 48 };
         if (this.pointInRect(point, back)) {
           this.state = "menu";
@@ -53,8 +65,26 @@ class GeyserGame {
         this.state = "menu";
       } else if (event.key === "Enter" && this.state === "menu") {
         this.activateButton("play");
+      } else if (this.state === "play") {
+        if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") {
+          this.spectroscope.shift(-1);
+        } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
+          this.spectroscope.shift(1);
+        } else if (/^[1-6]$/.test(event.key)) {
+          this.spectroscope.setBand(Number(event.key) - 1);
+        }
       }
     });
+  }
+
+  getClickedBand(point) {
+    for (let index = 0; index < this.spectroscope.bands.length; index += 1) {
+      const x = 420 + index * 74;
+      if (this.pointInRect(point, { x, y: 520, width: 58, height: 92 })) {
+        return index;
+      }
+    }
+    return null;
   }
 
   pointInRect(point, rect) {
@@ -174,12 +204,82 @@ class GeyserGame {
         "Designed for keyboard and mouse",
         "Phase 2 — Main Menu & Navigation"
       ]);
+    } else if (this.state === "play") {
+      this.renderSpectroscope();
     } else {
       this.renderPanel("LEVEL 1 — FIRST LIGHT", [
         "The spectroscope station is ready.",
         "Gameplay begins in the next development phase."
       ]);
     }
+  }
+
+  renderSpectroscope() {
+    const ctx = this.context;
+    ctx.fillStyle = "rgba(5, 18, 23, 0.72)";
+    ctx.fillRect(0, 0, this.width, this.height);
+    this.ui.button(ctx, 50, 62, 150, 48, "←  BACK", false);
+
+    ctx.fillStyle = "#09191d";
+    ctx.strokeStyle = "#65bdae";
+    ctx.lineWidth = 3;
+    ctx.fillRect(230, 150, 820, 410);
+    ctx.strokeRect(230, 150, 820, 410);
+
+    ctx.fillStyle = "#c8f6ec";
+    ctx.textAlign = "left";
+    ctx.font = "800 28px Segoe UI";
+    ctx.fillText("SPECTROSCOPE UNIT 01", 270, 205);
+    ctx.fillStyle = "#84aaa2";
+    ctx.font = "600 15px Segoe UI";
+    ctx.fillText("SELECT A BAND  •  KEYS 1–6  •  ← / →", 270, 232);
+
+    ctx.fillStyle = "#061012";
+    ctx.fillRect(420, 270, 444, 180);
+    ctx.strokeStyle = "#3d7770";
+    ctx.strokeRect(420, 270, 444, 180);
+
+    const selected = this.spectroscope.getBand();
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const glow = ctx.createLinearGradient(440, 0, 844, 0);
+    this.spectroscope.bands.forEach((band, index) => {
+      glow.addColorStop(index / 5, band.color);
+    });
+    ctx.fillStyle = glow;
+    ctx.globalAlpha = 0.18;
+    ctx.fillRect(440, 290, 404, 140);
+    ctx.restore();
+
+    ctx.fillStyle = selected.color;
+    ctx.shadowColor = selected.color;
+    ctx.shadowBlur = 18;
+    ctx.fillRect(442 + this.spectroscope.selectedBand * 67, 300, 34, 120);
+    ctx.shadowBlur = 0;
+
+    this.spectroscope.bands.forEach((band, index) => {
+      const x = 420 + index * 74;
+      ctx.fillStyle = this.spectroscope.selectedBand === index ? "#dffbf5" : "#5d817a";
+      ctx.fillRect(x, 520, 58, 92);
+      ctx.fillStyle = band.color;
+      ctx.fillRect(x + 8, 532, 42, 56);
+      ctx.fillStyle = this.spectroscope.selectedBand === index ? "#dffbf5" : "#89a69f";
+      ctx.font = "700 12px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.fillText(String(index + 1), x + 29, 605);
+    });
+
+    ctx.fillStyle = "#dffbf5";
+    ctx.textAlign = "left";
+    ctx.font = "800 22px Segoe UI";
+    ctx.fillText(selected.name, 270, 355);
+    ctx.fillStyle = "#80aaa1";
+    ctx.font = "600 16px Segoe UI";
+    ctx.fillText(`${selected.wavelength} nm`, 270, 385);
+
+    ctx.textAlign = "center";
+    this.ui.button(ctx, 1040, 490, 88, 52, "←", false);
+    this.ui.button(ctx, 1136, 490, 88, 52, "→", false);
   }
 
   renderCloudBand(ctx) {
