@@ -82,6 +82,12 @@ class GeyserGame {
       } else if (event.key === "Enter" && this.state === "menu") {
         this.activateButton("play");
       } else if (this.state === "play") {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          this.spectroscope.selectUnit(
+            this.spectroscope.unitId >= this.level.stations ? 1 : this.spectroscope.unitId + 1
+          );
+        }
         if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") {
           this.spectroscope.shift(-1);
         } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
@@ -98,6 +104,8 @@ class GeyserGame {
         }
       } else if ((this.state === "victory" || this.state === "gameover") && (event.key === "r" || event.key === "R")) {
         this.startLevel(this.activeLevelIndex);
+      } else if (this.state === "levels" && /^[1-5]$/.test(event.key)) {
+        this.startLevel(Number(event.key) - 1);
       }
     });
   }
@@ -361,7 +369,11 @@ class GeyserGame {
     ctx.fillStyle = "#c8f6ec";
     ctx.textAlign = "left";
     ctx.font = "800 28px Segoe UI";
-    ctx.fillText("SPECTROSCOPE UNIT 01", 270, 205);
+    ctx.fillText(
+      `SPECTROSCOPE UNIT ${String(this.spectroscope.unitId).padStart(2, "0")} / ${String(this.level.stations).padStart(2, "0")}`,
+      270,
+      205
+    );
     ctx.fillStyle = "#84aaa2";
     ctx.font = "600 15px Segoe UI";
     ctx.fillText("SELECT A BAND  •  KEYS 1–6  •  ← / →", 270, 232);
