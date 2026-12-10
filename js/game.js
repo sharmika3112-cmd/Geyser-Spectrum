@@ -15,6 +15,9 @@ class GeyserGame {
     this.level = window.GeyserLevels.list[0];
     this.activeLevelIndex = 0;
     this.targetPattern = this.level.patterns[0];
+    this.patternIndex = 0;
+    this.lockUnlocked = false;
+    this.lockSequenceIndex = 0;
     this.matchFeedback = "Align the target bands";
     this.matchFeedbackTime = 0;
     this.matchesAttempted = 0;
@@ -93,10 +96,18 @@ class GeyserGame {
   tryMatch() {
     this.matchesAttempted += 1;
     const bandIndex = this.spectroscope.selectedBand;
-    if (this.targetPattern.includes(bandIndex)) {
+    const expected = this.targetPattern[this.lockSequenceIndex];
+    if (expected === bandIndex) {
       this.matchesCorrect += 1;
-      this.matchFeedback = "MATCH CONFIRMED";
-      this.matchFeedbackTime = 1.8;
+      this.lockSequenceIndex += 1;
+      if (this.lockSequenceIndex >= this.targetPattern.length) {
+        this.lockUnlocked = true;
+        this.matchFeedback = "ELEMENTAL LOCK UNLOCKED";
+        this.matchFeedbackTime = 2.4;
+      } else {
+        this.matchFeedback = "LINE CONFIRMED — CONTINUE";
+        this.matchFeedbackTime = 1.8;
+      }
     } else {
       this.matchFeedback = "ABSORPTION LINES MISALIGNED";
       this.matchFeedbackTime = 1.8;
@@ -332,10 +343,19 @@ class GeyserGame {
       ctx.fillStyle = band.color;
       ctx.fillRect(290 + index * 48, 458, 34, 22);
     });
-    ctx.fillStyle = this.matchFeedback === "MATCH CONFIRMED" ? "#73e4bd" : "#f0b077";
+    ctx.fillStyle = this.lockUnlocked || this.matchFeedback.includes("CONFIRMED") ? "#73e4bd" : "#f0b077";
     ctx.textAlign = "right";
     ctx.font = "800 15px Segoe UI";
     ctx.fillText(this.matchFeedback, 844, 445);
+
+    ctx.fillStyle = this.lockUnlocked ? "#73e4bd" : "#718d86";
+    ctx.beginPath();
+    ctx.arc(980, 430, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#09191d";
+    ctx.font = "800 17px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText(this.lockUnlocked ? "✓" : "LOCK", 980, 436);
 
     ctx.textAlign = "center";
     this.ui.button(ctx, 1040, 490, 88, 52, "←", false);
