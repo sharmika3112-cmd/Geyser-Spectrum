@@ -18,6 +18,10 @@ class GeyserGame {
     this.patternIndex = 0;
     this.lockUnlocked = false;
     this.lockSequenceIndex = 0;
+    this.combo = 0;
+    this.timeRemaining = this.level.timeLimit;
+    this.timerBonus = 0;
+    this.maxTime = this.level.timeLimit;
     this.matchFeedback = "Align the target bands";
     this.matchFeedbackTime = 0;
     this.matchesAttempted = 0;
@@ -100,6 +104,9 @@ class GeyserGame {
     if (expected === bandIndex) {
       this.matchesCorrect += 1;
       this.lockSequenceIndex += 1;
+      this.combo += 1;
+      this.timerBonus = Math.min(8, 2 + this.combo);
+      this.timeRemaining = Math.min(this.maxTime + 30, this.timeRemaining + this.timerBonus);
       if (this.lockSequenceIndex >= this.targetPattern.length) {
         this.lockUnlocked = true;
         this.matchFeedback = "ELEMENTAL LOCK UNLOCKED";
@@ -109,6 +116,8 @@ class GeyserGame {
         this.matchFeedbackTime = 1.8;
       }
     } else {
+      this.combo = 0;
+      this.timerBonus = 0;
       this.matchFeedback = "ABSORPTION LINES MISALIGNED";
       this.matchFeedbackTime = 1.8;
     }
@@ -164,7 +173,9 @@ class GeyserGame {
   }
 
   update(delta) {
-    this.elapsed += 0;
+    if (this.state === "play" && this.timeRemaining > 0) {
+      this.timeRemaining = Math.max(0, this.timeRemaining - delta);
+    }
   }
 
   render() {
@@ -256,6 +267,21 @@ class GeyserGame {
     ctx.fillStyle = "rgba(5, 18, 23, 0.72)";
     ctx.fillRect(0, 0, this.width, this.height);
     this.ui.button(ctx, 50, 62, 150, 48, "←  BACK", false);
+
+    ctx.fillStyle = "#09191d";
+    ctx.fillRect(970, 62, 260, 68);
+    ctx.strokeStyle = "#4f9187";
+    ctx.strokeRect(970, 62, 260, 68);
+    ctx.fillStyle = "#88ada4";
+    ctx.font = "700 14px Segoe UI";
+    ctx.textAlign = "left";
+    ctx.fillText("COUNTDOWN", 990, 86);
+    ctx.fillStyle = "#dffbf5";
+    ctx.font = "800 24px Segoe UI";
+    ctx.fillText(`${Math.ceil(this.timeRemaining)} s`, 990, 116);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#73e4bd";
+    ctx.fillText(`COMBO x${this.combo}`, 1210, 116);
 
     ctx.fillStyle = "#09191d";
     ctx.strokeStyle = "#65bdae";
