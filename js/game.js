@@ -312,6 +312,16 @@ class GeyserGame {
     } else if (this.state === "play") {
       this.renderSpectroscope();
     } else if (this.state === "victory") {
+      if (this.activeLevelIndex === 4) {
+        const ctx = this.context;
+        ctx.save();
+        ctx.globalAlpha = 0.12 + Math.sin(this.elapsed * 3) * 0.05;
+        ctx.fillStyle = "#9cf7df";
+        ctx.beginPath();
+        ctx.arc(640, 360, 280, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
       this.renderPanel(
         this.activeLevelIndex === 4 ? "FINAL SPECTRUM STABILIZED" : "LEVEL COMPLETE",
         [
