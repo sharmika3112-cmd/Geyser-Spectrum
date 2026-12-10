@@ -36,6 +36,8 @@ class GeyserGame {
       { id: "levels", label: "LEVEL SELECT", x: 490, y: 472, width: 300, height: 58 },
       { id: "credits", label: "CREDITS", x: 490, y: 542, width: 300, height: 58 }
     ];
+    this.unlockedLevel = Math.max(1, Number(localStorage.getItem("geyser-unlocked-level") || 1));
+    this.bestScores = JSON.parse(localStorage.getItem("geyser-best-scores") || "{}");
     this.bindInput();
   }
 
@@ -144,12 +146,14 @@ class GeyserGame {
         this.audio.tone(720, 0.35, 0.055);
         if (this.unlockedLocks >= this.level.targets.length) {
           this.state = "victory";
+          this.saveProgress();
         } else {
           this.patternIndex += 1;
           this.targetPattern = this.level.patterns[this.patternIndex];
           this.lockSequenceIndex = 0;
           this.lockUnlocked = false;
         }
+
       } else {
         this.matchFeedback = "LINE CONFIRMED — CONTINUE";
         this.matchFeedbackTime = 1.8;
@@ -162,6 +166,15 @@ class GeyserGame {
       this.matchFeedbackTime = 1.8;
       this.audio.tone(150, 0.2);
     }
+  }
+
+  saveProgress() {
+    const levelId = this.level.id;
+    const previousBest = this.bestScores[levelId] || 0;
+    this.bestScores[levelId] = Math.max(previousBest, this.score);
+    localStorage.setItem("geyser-best-scores", JSON.stringify(this.bestScores));
+    this.unlockedLevel = Math.max(this.unlockedLevel, Math.min(5, levelId + 1));
+    localStorage.setItem("geyser-unlocked-level", String(this.unlockedLevel));
   }
 
   getClickedBand(point) {
@@ -622,6 +635,10 @@ class GeyserGame {
     ctx.fillStyle = "#78988f";
     ctx.font = "14px Segoe UI";
     ctx.fillText("ENTER TO PLAY  •  ESC TO RETURN", 640, 680);
+    ctx.fillStyle = "#88ada4";
+    ctx.font = "12px Segoe UI";
+    ctx.textAlign = "left";
+    ctx.fillText(`PROGRESS  •  LEVEL ${this.unlockedLevel} UNLOCKED`, 40, 680);
   }
 
   renderPanel(title, lines) {
