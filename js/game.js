@@ -22,6 +22,9 @@ class GeyserGame {
     this.timeRemaining = this.level.timeLimit;
     this.timerBonus = 0;
     this.maxTime = this.level.timeLimit;
+    this.pressure = 0;
+    this.pressureCycle = this.level.pressureCycle;
+    this.routeBlocked = false;
     this.matchFeedback = "Align the target bands";
     this.matchFeedbackTime = 0;
     this.matchesAttempted = 0;
@@ -98,6 +101,12 @@ class GeyserGame {
   }
 
   tryMatch() {
+    if (this.routeBlocked) {
+      this.combo = 0;
+      this.matchFeedback = "ROUTE BLOCKED — WAIT";
+      this.matchFeedbackTime = 1.8;
+      return;
+    }
     this.matchesAttempted += 1;
     const bandIndex = this.spectroscope.selectedBand;
     const expected = this.targetPattern[this.lockSequenceIndex];
@@ -175,6 +184,8 @@ class GeyserGame {
   update(delta) {
     if (this.state === "play" && this.timeRemaining > 0) {
       this.timeRemaining = Math.max(0, this.timeRemaining - delta);
+      this.pressure = (this.elapsed % this.pressureCycle) / this.pressureCycle;
+      this.routeBlocked = this.pressure > 0.82;
     }
   }
 
@@ -282,6 +293,10 @@ class GeyserGame {
     ctx.textAlign = "right";
     ctx.fillStyle = "#73e4bd";
     ctx.fillText(`COMBO x${this.combo}`, 1210, 116);
+    ctx.textAlign = "left";
+    ctx.fillStyle = this.routeBlocked ? "#f79a78" : "#88ada4";
+    ctx.font = "700 13px Segoe UI";
+    ctx.fillText(this.routeBlocked ? "ERUPTION — ROUTE BLOCKED" : "PRESSURE CYCLING", 990, 132);
 
     ctx.fillStyle = "#09191d";
     ctx.strokeStyle = "#65bdae";
