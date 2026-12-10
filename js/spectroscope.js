@@ -4,6 +4,7 @@ class Spectroscope {
   constructor() {
     this.selectedBand = 0;
     this.unitId = 1;
+    this.dispersion = 0;
     this.bands = [
       { name: "INFRARED", color: "#ef4b68", wavelength: 700 },
       { name: "RED", color: "#ff7657", wavelength: 620 },
@@ -20,6 +21,10 @@ class Spectroscope {
 
   shift(direction) {
     this.setBand(this.selectedBand + direction);
+  }
+
+  adjustDispersion(amount) {
+    this.dispersion = Math.max(-100, Math.min(100, this.dispersion + amount));
   }
 
   selectUnit(unitId) {

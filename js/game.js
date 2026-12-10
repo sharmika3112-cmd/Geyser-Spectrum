@@ -72,6 +72,10 @@ class GeyserGame {
           this.spectroscope.shift(1);
         } else if (/^[1-6]$/.test(event.key)) {
           this.spectroscope.setBand(Number(event.key) - 1);
+        } else if (event.key === "q" || event.key === "Q") {
+          this.spectroscope.adjustDispersion(-5);
+        } else if (event.key === "e" || event.key === "E") {
+          this.spectroscope.adjustDispersion(5);
         }
       }
     });
@@ -254,8 +258,24 @@ class GeyserGame {
     ctx.fillStyle = selected.color;
     ctx.shadowColor = selected.color;
     ctx.shadowBlur = 18;
-    ctx.fillRect(442 + this.spectroscope.selectedBand * 67, 300, 34, 120);
+    const bandX = 442 + this.spectroscope.selectedBand * 67 + this.spectroscope.dispersion * 0.18;
+    ctx.fillRect(bandX, 300, 34, 120);
     ctx.shadowBlur = 0;
+
+    ctx.save();
+    ctx.translate(420, 270);
+    ctx.fillStyle = "rgba(201, 250, 242, 0.16)";
+    ctx.strokeStyle = "#a1ded2";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(184, 20);
+    ctx.lineTo(224, 20);
+    ctx.lineTo(256, 160);
+    ctx.lineTo(152, 160);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
     this.spectroscope.bands.forEach((band, index) => {
       const x = 420 + index * 74;
