@@ -111,6 +111,10 @@ class GeyserGame {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, this.width, this.height);
 
+    this.renderCloudBand(ctx);
+    this.renderAmbientGlow(ctx);
+    this.renderRockyTerrain(ctx);
+
     ctx.globalAlpha = 0.12;
     ctx.fillStyle = "#8ff3df";
     for (let i = 0; i < 12; i += 1) {
@@ -141,8 +145,10 @@ class GeyserGame {
     ctx.ellipse(640, 642, 300, 38, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    this.renderSteamField(ctx);
     this.renderVent(310, 590);
     this.renderVent(1010, 590);
+    this.renderPressureIndicators(ctx);
 
     if (this.state === "menu") {
       this.renderMenu();
@@ -174,6 +180,98 @@ class GeyserGame {
         "Gameplay begins in the next development phase."
       ]);
     }
+  }
+
+  renderCloudBand(ctx) {
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = "#d1f6ed";
+    for (let i = 0; i < 8; i += 1) {
+      const x = 60 + i * 180 + Math.sin(this.elapsed * 0.12 + i) * 18;
+      const y = 110 + (i % 3) * 28;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 100, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  renderAmbientGlow(ctx) {
+    ctx.save();
+    const glow = ctx.createRadialGradient(640, 510, 20, 640, 510, 430);
+    glow.addColorStop(0, "rgba(126, 230, 205, 0.16)");
+    glow.addColorStop(1, "rgba(126, 230, 205, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(210, 80, 860, 560);
+    ctx.restore();
+  }
+
+  renderRockyTerrain(ctx) {
+    ctx.save();
+    ctx.fillStyle = "#102923";
+    ctx.beginPath();
+    ctx.moveTo(0, 720);
+    ctx.lineTo(0, 585);
+    ctx.lineTo(95, 548);
+    ctx.lineTo(170, 574);
+    ctx.lineTo(235, 520);
+    ctx.lineTo(320, 612);
+    ctx.lineTo(410, 552);
+    ctx.lineTo(510, 620);
+    ctx.lineTo(660, 535);
+    ctx.lineTo(790, 610);
+    ctx.lineTo(920, 540);
+    ctx.lineTo(1035, 610);
+    ctx.lineTo(1140, 535);
+    ctx.lineTo(1280, 578);
+    ctx.lineTo(1280, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#315046";
+    for (let i = 0; i < 18; i += 1) {
+      const x = 30 + i * 76;
+      const y = 610 + (i % 4) * 18;
+      ctx.beginPath();
+      ctx.moveTo(x - 28, y);
+      ctx.lineTo(x - 8, y - 18 - (i % 3) * 8);
+      ctx.lineTo(x + 24, y - 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  renderSteamField(ctx) {
+    ctx.save();
+    ctx.fillStyle = "rgba(220, 255, 248, 0.16)";
+    for (let i = 0; i < 24; i += 1) {
+      const phase = (this.elapsed * (12 + (i % 5)) + i * 47) % 240;
+      const x = (i * 71 + Math.sin(this.elapsed * 0.7 + i) * 18) % this.width;
+      const y = 620 - phase;
+      const radius = 7 + (i % 4) * 4;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  renderPressureIndicators(ctx) {
+    ctx.save();
+    ctx.fillStyle = "rgba(9, 28, 32, 0.78)";
+    ctx.fillRect(42, 40, 210, 52);
+    ctx.strokeStyle = "rgba(111, 216, 197, 0.55)";
+    ctx.strokeRect(42, 40, 210, 52);
+    ctx.fillStyle = "#86cfc0";
+    ctx.textAlign = "left";
+    ctx.font = "700 14px Segoe UI";
+    ctx.fillText("BASIN PRESSURE", 58, 61);
+    ctx.fillStyle = "#5b8a82";
+    ctx.fillRect(58, 70, 178, 8);
+    ctx.fillStyle = "#73d8ca";
+    ctx.fillRect(58, 70, 72, 8);
+    ctx.restore();
   }
 
   renderMenu() {
