@@ -13,6 +13,12 @@ class GeyserGame {
     this.ui = new window.GeyserUI(canvas);
     this.spectroscope = new window.Spectroscope();
     this.level = window.GeyserLevels.list[0];
+    this.activeLevelIndex = 0;
+    this.targetPattern = this.level.patterns[0];
+    this.matchFeedback = "Align the target bands";
+    this.matchFeedbackTime = 0;
+    this.matchesAttempted = 0;
+    this.matchesCorrect = 0;
     this.buttons = [
       { id: "play", label: "PLAY", x: 490, y: 332, width: 300, height: 58 },
       { id: "instructions", label: "HOW TO PLAY", x: 490, y: 402, width: 300, height: 58 },
@@ -76,9 +82,25 @@ class GeyserGame {
           this.spectroscope.adjustDispersion(-5);
         } else if (event.key === "e" || event.key === "E") {
           this.spectroscope.adjustDispersion(5);
+        } else if (event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          this.tryMatch();
         }
       }
     });
+  }
+
+  tryMatch() {
+    this.matchesAttempted += 1;
+    const bandIndex = this.spectroscope.selectedBand;
+    if (this.targetPattern.includes(bandIndex)) {
+      this.matchesCorrect += 1;
+      this.matchFeedback = "MATCH CONFIRMED";
+      this.matchFeedbackTime = 1.8;
+    } else {
+      this.matchFeedback = "ABSORPTION LINES MISALIGNED";
+      this.matchFeedbackTime = 1.8;
+    }
   }
 
   getClickedBand(point) {
@@ -296,6 +318,24 @@ class GeyserGame {
     ctx.fillStyle = "#80aaa1";
     ctx.font = "600 16px Segoe UI";
     ctx.fillText(`${selected.wavelength} nm`, 270, 385);
+
+    ctx.fillStyle = "#09191d";
+    ctx.strokeStyle = "#4f9187";
+    ctx.fillRect(270, 420, 594, 74);
+    ctx.strokeRect(270, 420, 594, 74);
+    ctx.fillStyle = "#88ada4";
+    ctx.font = "700 14px Segoe UI";
+    ctx.textAlign = "left";
+    ctx.fillText("TARGET ABSORPTION LINES", 290, 445);
+    this.targetPattern.forEach((bandIndex, index) => {
+      const band = this.spectroscope.bands[bandIndex];
+      ctx.fillStyle = band.color;
+      ctx.fillRect(290 + index * 48, 458, 34, 22);
+    });
+    ctx.fillStyle = this.matchFeedback === "MATCH CONFIRMED" ? "#73e4bd" : "#f0b077";
+    ctx.textAlign = "right";
+    ctx.font = "800 15px Segoe UI";
+    ctx.fillText(this.matchFeedback, 844, 445);
 
     ctx.textAlign = "center";
     this.ui.button(ctx, 1040, 490, 88, 52, "←", false);
