@@ -96,6 +96,8 @@ class GeyserGame {
           event.preventDefault();
           this.tryMatch();
         }
+      } else if ((this.state === "victory" || this.state === "gameover") && (event.key === "r" || event.key === "R")) {
+        this.startLevel(this.activeLevelIndex);
       }
     });
   }
@@ -118,8 +120,18 @@ class GeyserGame {
       this.timeRemaining = Math.min(this.maxTime + 30, this.timeRemaining + this.timerBonus);
       if (this.lockSequenceIndex >= this.targetPattern.length) {
         this.lockUnlocked = true;
+        this.unlockedLocks += 1;
+        this.score += 1000 + this.combo * 100 + Math.ceil(this.timeRemaining);
         this.matchFeedback = "ELEMENTAL LOCK UNLOCKED";
         this.matchFeedbackTime = 2.4;
+        if (this.unlockedLocks >= this.level.targets.length) {
+          this.state = "victory";
+        } else {
+          this.patternIndex += 1;
+          this.targetPattern = this.level.patterns[this.patternIndex];
+          this.lockSequenceIndex = 0;
+          this.lockUnlocked = false;
+        }
       } else {
         this.matchFeedback = "LINE CONFIRMED — CONTINUE";
         this.matchFeedbackTime = 1.8;
@@ -158,7 +170,7 @@ class GeyserGame {
 
   activateButton(id) {
     if (id === "play") {
-      this.state = "play";
+      this.startLevel(0);
     } else if (id === "instructions") {
       this.state = "instructions";
     } else if (id === "levels") {
@@ -166,6 +178,28 @@ class GeyserGame {
     } else if (id === "credits") {
       this.state = "credits";
     }
+  }
+
+  startLevel(index) {
+    this.activeLevelIndex = Math.max(0, Math.min(4, index));
+    this.level = window.GeyserLevels.list[this.activeLevelIndex];
+    this.targetPattern = this.level.patterns[0];
+    this.patternIndex = 0;
+    this.lockSequenceIndex = 0;
+    this.lockUnlocked = false;
+    this.unlockedLocks = 0;
+    this.combo = 0;
+    this.timerBonus = 0;
+    this.timeRemaining = this.level.timeLimit;
+    this.maxTime = this.level.timeLimit + 30;
+    this.pressureCycle = this.level.pressureCycle;
+    this.pressure = 0;
+    this.routeBlocked = false;
+    this.matchFeedback = "Align the target bands";
+    this.matchesAttempted = 0;
+    this.matchesCorrect = 0;
+    this.score = 0;
+    this.state = "play";
   }
 
   start() {
@@ -186,6 +220,9 @@ class GeyserGame {
       this.timeRemaining = Math.max(0, this.timeRemaining - delta);
       this.pressure = (this.elapsed % this.pressureCycle) / this.pressureCycle;
       this.routeBlocked = this.pressure > 0.82;
+      if (this.timeRemaining <= 0) {
+        this.state = "gameover";
+      }
     }
   }
 
@@ -265,6 +302,23 @@ class GeyserGame {
       ]);
     } else if (this.state === "play") {
       this.renderSpectroscope();
+    } else if (this.state === "victory") {
+      this.renderPanel(
+        this.activeLevelIndex === 4 ? "FINAL SPECTRUM STABILIZED" : "LEVEL COMPLETE",
+        [
+          this.level.name,
+          `Score: ${this.score}`,
+          "Press R to replay.",
+          "Press Escape for the main menu."
+        ]
+      );
+    } else if (this.state === "gameover") {
+      this.renderPanel("GEOTHERMAL SYSTEM FAILED", [
+        `Level ${this.activeLevelIndex + 1}: ${this.level.name}`,
+        "Countdown expired.",
+        "Press R to retry.",
+        "Press Escape for the main menu."
+      ]);
     } else {
       this.renderPanel("LEVEL 1 — FIRST LIGHT", [
         "The spectroscope station is ready.",
