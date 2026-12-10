@@ -359,6 +359,13 @@ class GeyserGame {
     ctx.fillStyle = this.routeBlocked ? "#f79a78" : "#88ada4";
     ctx.font = "700 13px Segoe UI";
     ctx.fillText(this.routeBlocked ? "ERUPTION — ROUTE BLOCKED" : "PRESSURE CYCLING", 990, 132);
+    ctx.fillStyle = "#dffbf5";
+    ctx.font = "700 12px Segoe UI";
+    ctx.fillText(
+      `LEVEL ${this.level.id}  •  ${this.level.name}  •  LOCKS ${this.unlockedLocks}/${this.level.targets.length}`,
+      270,
+      140
+    );
 
     ctx.fillStyle = "#09191d";
     ctx.strokeStyle = "#65bdae";
