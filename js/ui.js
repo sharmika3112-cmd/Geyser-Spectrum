@@ -37,3 +37,44 @@ window.GeyserUI = class GeyserUI {
     ctx.restore();
   }
 };
+
+window.GeyserAudio = class GeyserAudio {
+  constructor() {
+    this.context = null;
+    this.muted = localStorage.getItem("geyser-muted") === "true";
+  }
+
+  ensureContext() {
+    if (!this.context) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) {
+        this.context = new AudioContext();
+      }
+    }
+  }
+
+  tone(frequency, duration = 0.12, volume = 0.04) {
+    if (this.muted) {
+      return;
+    }
+    this.ensureContext();
+    if (!this.context) {
+      return;
+    }
+    const oscillator = this.context.createOscillator();
+    const gain = this.context.createGain();
+    oscillator.frequency.value = frequency;
+    oscillator.type = "sine";
+    gain.gain.setValueAtTime(volume, this.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(this.context.destination);
+    oscillator.start();
+    oscillator.stop(this.context.currentTime + duration);
+  }
+
+  toggle() {
+    this.muted = !this.muted;
+    localStorage.setItem("geyser-muted", String(this.muted));
+  }
+};

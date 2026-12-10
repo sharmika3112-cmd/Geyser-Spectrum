@@ -11,6 +11,7 @@ class GeyserGame {
     this.state = "menu";
     this.hoveredButton = null;
     this.ui = new window.GeyserUI(canvas);
+    this.audio = new window.GeyserAudio();
     this.spectroscope = new window.Spectroscope();
     this.level = window.GeyserLevels.list[0];
     this.activeLevelIndex = 0;
@@ -82,6 +83,9 @@ class GeyserGame {
       } else if (event.key === "Enter" && this.state === "menu") {
         this.activateButton("play");
       } else if (this.state === "play") {
+        if (event.key === "m" || event.key === "M") {
+          this.audio.toggle();
+        }
         if (event.key === "Tab") {
           event.preventDefault();
           this.spectroscope.selectUnit(
@@ -115,6 +119,7 @@ class GeyserGame {
       this.combo = 0;
       this.matchFeedback = "ROUTE BLOCKED — WAIT";
       this.matchFeedbackTime = 1.8;
+      this.audio.tone(120, 0.18);
       return;
     }
     this.matchesAttempted += 1;
@@ -132,6 +137,7 @@ class GeyserGame {
         this.score += 1000 + this.combo * 100 + Math.ceil(this.timeRemaining);
         this.matchFeedback = "ELEMENTAL LOCK UNLOCKED";
         this.matchFeedbackTime = 2.4;
+        this.audio.tone(720, 0.35, 0.055);
         if (this.unlockedLocks >= this.level.targets.length) {
           this.state = "victory";
         } else {
@@ -143,12 +149,14 @@ class GeyserGame {
       } else {
         this.matchFeedback = "LINE CONFIRMED — CONTINUE";
         this.matchFeedbackTime = 1.8;
+        this.audio.tone(480, 0.12);
       }
     } else {
       this.combo = 0;
       this.timerBonus = 0;
       this.matchFeedback = "ABSORPTION LINES MISALIGNED";
       this.matchFeedbackTime = 1.8;
+      this.audio.tone(150, 0.2);
     }
   }
 
@@ -378,6 +386,9 @@ class GeyserGame {
       270,
       140
     );
+    ctx.fillStyle = this.audio.muted ? "#f79a78" : "#73e4bd";
+    ctx.textAlign = "right";
+    ctx.fillText(this.audio.muted ? "AUDIO MUTED  [M]" : "AUDIO ON  [M]", 1210, 140);
 
     ctx.fillStyle = "#09191d";
     ctx.strokeStyle = "#65bdae";
