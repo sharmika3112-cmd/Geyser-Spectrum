@@ -300,7 +300,8 @@ class GeyserGame {
         "02  SPLIT SPECTRUM",
         "03  THERMAL CROSSROADS",
         "04  PRESSURE CASCADE",
-        "05  THE FINAL SPECTRUM"
+        "05  THE FINAL SPECTRUM",
+        "Press 1–5 to start • Higher levels use tighter timers"
       ]);
     } else if (this.state === "credits") {
       this.renderPanel("CREDITS", [
