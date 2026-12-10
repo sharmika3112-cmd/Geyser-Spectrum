@@ -108,6 +108,10 @@ class GeyserGame {
         }
       } else if ((this.state === "victory" || this.state === "gameover") && (event.key === "r" || event.key === "R")) {
         this.startLevel(this.activeLevelIndex);
+      } else if (this.state === "victory" && (event.key === "n" || event.key === "N") && this.activeLevelIndex < 4) {
+        this.startLevel(this.activeLevelIndex + 1);
+      } else if ((this.state === "victory" || this.state === "gameover") && (event.key === "m" || event.key === "M")) {
+        this.state = "menu";
       } else if (this.state === "levels" && /^[1-5]$/.test(event.key)) {
         this.startLevel(Number(event.key) - 1);
       }
@@ -337,6 +341,7 @@ class GeyserGame {
           this.level.name,
           `Score: ${this.score}`,
           "Press R to replay.",
+          this.activeLevelIndex < 4 ? "Press N for the next level." : "Press N unavailable at the final level.",
           "Press Escape for the main menu."
         ]
       );
